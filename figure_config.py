@@ -5,6 +5,7 @@ cm = 1/2.54
 path = "C:/Projects/SABRE-Analytical-Model/figures/"
 dpi = 300
 fontsize = 9
+legendfont = 8
 
 def figure_config(width: float, height: float) -> None:
     """
@@ -19,6 +20,7 @@ def figure_config(width: float, height: float) -> None:
     """
     plt.figure(figsize=(width*cm, height*cm), dpi=dpi)
     plt.rc("font", size=fontsize)
+    plt.rc("legend", fontsize=legendfont)
 
 def save_figure(name: str) -> None:
     """
