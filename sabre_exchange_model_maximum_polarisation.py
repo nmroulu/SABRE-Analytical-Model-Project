@@ -5,15 +5,14 @@ LAC frequencies.
 """
 
 import matplotlib.pyplot as plt
-from math import sqrt, pi
 
 from figure_config import figure_config, save_figure
 from sabre_exchange_model import *
 
-# Dissociation rates and LAC frequencies to be plotted
+# Ranges to plot
 k_Sd_range = [i/100 for i in range(1, 6000)]
 w_LAC_range = [i/100 for i in range(1, 6000)]
-C_range = [i/1000 for i in range(1, 101)]
+C_range = [i/100000 for i in range(1, 10001)]
 
 # Calculate maximum polarisation as a function of the dissociation rate
 P_infty_k_Sd = []
