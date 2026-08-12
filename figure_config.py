@@ -1,13 +1,15 @@
+from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 
 # Constants
 cm = 1/2.54
 path = "C:/Projects/SABRE-Analytical-Model/figures/"
 dpi = 300
-fontsize = 9
+fontsize = 8
 legendfont = 8
+pad = 0.01
 
-def figure_config(width: float, height: float) -> None:
+def figure_config(width: float, height: float) -> Figure:
     """
     Configures the matplotlib figure.
 
@@ -18,9 +20,19 @@ def figure_config(width: float, height: float) -> None:
     height : float
         Height of the figure in centimeters.
     """
-    plt.figure(figsize=(width*cm, height*cm), dpi=dpi)
     plt.rc("font", size=fontsize)
     plt.rc("legend", fontsize=legendfont)
+
+    fig = plt.figure(
+        figsize=(width*cm, height*cm),
+        dpi=dpi,
+        layout="constrained"
+    )
+
+    
+    fig.set_constrained_layout_pads(w_pad=pad, h_pad=pad, wspace=pad, hspace=pad)
+
+    return fig
 
 def save_figure(name: str) -> None:
     """
