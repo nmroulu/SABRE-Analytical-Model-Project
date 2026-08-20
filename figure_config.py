@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 
 # Constants
 cm = 1/2.54
-path = "C:/Projects/SABRE-Analytical-Model/figures/"
+path = "C:/Projects/SABRE-Analytical-Model/"
 dpi = 300
 fontsize = 8
 legendfont = 8
@@ -28,7 +28,6 @@ def figure_config(width: float, height: float) -> Figure:
         dpi=dpi,
         layout="constrained"
     )
-
     
     fig.set_constrained_layout_pads(w_pad=pad, h_pad=pad, wspace=pad, hspace=pad)
 
