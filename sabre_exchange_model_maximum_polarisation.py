@@ -157,5 +157,5 @@ ax4.text(-0.36, 1, "(d)", transform=ax4.transAxes)
 ax4.axvline(2*R_1C, linestyle="dashed", color="black", linewidth=1)
 ax4.text(0.49, 0.8, r"$k_S^d = 2R_{1C}$", transform=ax4.transAxes)
 
-save_figure("maximum_polarisation")
+save_figure("figures/maximum_polarisation")
 plt.show()
