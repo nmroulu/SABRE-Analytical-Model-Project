@@ -1,4 +1,4 @@
-from math import pi, sqrt
+from math import pi, sqrt, exp
 
 # Default values
 DEF_J_AB = 1.6
@@ -118,3 +118,37 @@ def maximum_polarisation(
     denom = 2*R_1C_eff*(R_1C_eff**2 + w_LAC**2)
 
     return -T_b * C/S * num/denom
+
+def sabre_polarisation(
+    k_Sd: float,
+    w_LAC: float,
+    C: float,
+    S: float,
+    R_1C: float,
+    R_1S: float,
+    t: float
+) -> float:
+    """
+    Calculates the polarisation in a SABRE experiment at a given time.
+
+    Parameters
+    ----------
+    k_Sd : float
+        Substrate dissociation rate (in s^-1).
+    w_LAC : float
+        LAC frequency (in s^-1).
+    C : float
+        Concentration of the substrate (in M).
+    S : float
+        Concentration of the spin system (in M).
+    R_1C : float
+        Complex-bound substrate relaxation rate (in s^-1).
+    R_1S : float
+        Free-substrate relaxation rate (in s^-1).
+    t : float
+        Time (in s).
+    """
+    P_S_infty = maximum_polarisation(k_Sd, w_LAC, C, S, R_1C, R_1S)
+    T_b = build_up_time(R_1C, R_1S, k_Sd, w_LAC, C, S)
+
+    return P_S_infty*(1 - exp(-t/T_b))
