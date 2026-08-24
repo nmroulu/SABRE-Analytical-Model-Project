@@ -6,7 +6,7 @@ DEF_C = 0.003
 DEF_S = 0.090
 DEF_T_1C = 2.3
 DEF_T_1S = 30
-DEF_k_Sd = 8.9
+DEF_k_d = 8.9
 
 DEF_R_1C = 1/DEF_T_1C
 DEF_R_1S = 1/DEF_T_1S
