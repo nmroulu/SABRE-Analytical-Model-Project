@@ -8,7 +8,7 @@ results are visualised in a series of plots.
 import matplotlib.pyplot as plt
 
 from figure_config import figure_config, save_figure
-from sabre_exchange_model import *
+from sabre_model_pyridine import *
 
 # Ranges to plot
 k_d_range = [i/100 for i in range(1, 10000)]

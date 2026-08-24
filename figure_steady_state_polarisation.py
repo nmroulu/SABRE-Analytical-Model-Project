@@ -7,7 +7,7 @@ LAC frequencies.
 import matplotlib.pyplot as plt
 
 from figure_config import figure_config, save_figure
-from sabre_exchange_model import *
+from sabre_model_pyridine import *
 
 # Configure the figure
 fig = figure_config(18, 5)
