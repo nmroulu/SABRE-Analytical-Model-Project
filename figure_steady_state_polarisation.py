@@ -29,17 +29,17 @@ and LAC frequency
 k_d_range = [i/10 for i in range(0, 1001)]
 w_LAC_range = [i/10 for i in range(0, 301)]
 
-# Calculate maximum polarisation as a function of k_d and w_LAC
+# Calculate steady-state polarisation as a function of k_d and w_LAC
 P_k_d_w_LAC = []
 for w_LAC in w_LAC_range:
     P_w_LAC = []
     for k_d in k_d_range:
         P_w_LAC.append(
-            maximum_polarisation(k_d, w_LAC, DEF_C, DEF_S, DEF_R_1C, DEF_R_1S)
+            steady_state_polarisation(k_d, w_LAC, DEF_C, DEF_S, DEF_R_C, DEF_R_S)
         )
     P_k_d_w_LAC.append(P_w_LAC)
 
-# Plot maximum polarisation as a function of the dissociation rate and w_LAC
+# Plot steady-state polarisation as a function of the dissociation rate and w_LAC
 mesh = ax1.pcolormesh(k_d_range, w_LAC_range, P_k_d_w_LAC, cmap="cividis_r")
 ax1.set_xlabel(r"$k_d$ ($\mathrm{s^{-1}}$)")
 ax1.set_ylabel(r"$\omega_{\mathrm{LAC}}$ ($\mathrm{s^{-1}}$)")
@@ -76,10 +76,10 @@ k_d_range = [i/10 for i in range(0, 1001)]
 P_k_d = []
 for k_d in k_d_range:
     P_k_d.append(
-        maximum_polarisation(k_d, DEF_w_LAC, DEF_C, DEF_S, DEF_R_1C, DEF_R_1S)
+        steady_state_polarisation(k_d, DEF_w_LAC, DEF_C, DEF_S, DEF_R_C, DEF_R_S)
     )
 
-# Plot maximum polarisation as a function of k_d
+# Plot steady-state polarisation as a function of k_d
 ax2.plot(k_d_range, P_k_d, color=color)
 ax2.set_xlabel(r"$k_d$ ($\mathrm{s^{-1}}$)")
 ax2.set_ylabel(r"$P_S(\infty)$")
@@ -102,16 +102,16 @@ k_d_range = [i/10 for i in range(0, 1001)]
 
 # Adjust coherent polarisation transfer and relaxation
 w_LAC = 0.1*DEF_w_LAC
-R_1C = 50*DEF_R_1C
+R_C = 50*DEF_R_C
 
 # Calculate the steady state polarisation as a function of k_d
 P_k_d = []
 for k_d in k_d_range:
     P_k_d.append(
-        maximum_polarisation(k_d, w_LAC, DEF_C, DEF_S, R_1C, DEF_R_1S)
+        steady_state_polarisation(k_d, w_LAC, DEF_C, DEF_S, R_C, DEF_R_S)
     )
 
-# Plot maximum polarisation as a function of k_d
+# Plot steady-state polarisation as a function of k_d
 ax3.ticklabel_format(style='sci', axis='y', scilimits=(0,0))
 ax3.plot(k_d_range, P_k_d, color=color)
 ax3.set_xlabel(r"$k_d$ ($\mathrm{s^{-1}}$)")
@@ -119,9 +119,9 @@ ax3.set_ylabel(r"$P_S(\infty)$")
 ax3.tick_params(direction="in", top=True, right=True)
 ax3.text(-0.52, 1, "(c)", transform=ax3.transAxes)
 
-# Plot a vertical line at k_d = R_1C
-ax3.axvline(R_1C, linestyle="dashed", color="black", linewidth=1)
-ax3.text(0.3, 0.8, r"$k_d = R_{1C}$", transform=ax3.transAxes)
+# Plot a vertical line at k_d = R_C
+ax3.axvline(R_C, linestyle="dashed", color="black", linewidth=1)
+ax3.text(0.3, 0.8, r"$k_d = R_C$", transform=ax3.transAxes)
 
 """
 Figure d):
@@ -135,26 +135,26 @@ k_d_range = [i/10 for i in range(0, 1001)]
 
 # Adjust coherent polarisation transfer and relaxation
 w_LAC = 0.1*DEF_w_LAC
-R_1C = 50*DEF_R_1C
-R_1S = 200*DEF_R_1S
+R_C = 50*DEF_R_C
+R_S = 200*DEF_R_S
 
 # Calculate the steady state polarisation as a function of k_d
 P_k_d = []
 for k_d in k_d_range:
     P_k_d.append(
-        maximum_polarisation(k_d, w_LAC, DEF_C, DEF_S, R_1C, R_1S)
+        steady_state_polarisation(k_d, w_LAC, DEF_C, DEF_S, R_C, R_S)
     )
 
-# Plot maximum polarisation as a function of k_d
+# Plot steady-state polarisation as a function of k_d
 ax4.plot(k_d_range, P_k_d, color=color)
 ax4.set_xlabel(r"$k_d$ ($\mathrm{s^{-1}}$)")
 ax4.set_ylabel(r"$P_S(\infty)$")
 ax4.tick_params(direction="in", top=True, right=True)
 ax4.text(-0.36, 1, "(d)", transform=ax4.transAxes)
 
-# Plot a vertical line at k_d = 2*R_1C
-ax4.axvline(2*R_1C, linestyle="dashed", color="black", linewidth=1)
-ax4.text(0.49, 0.8, r"$k_d = 2R_{1C}$", transform=ax4.transAxes)
+# Plot a vertical line at k_d = 2*R_C
+ax4.axvline(2*R_C, linestyle="dashed", color="black", linewidth=1)
+ax4.text(0.49, 0.8, r"$k_d = 2R_C$", transform=ax4.transAxes)
 
-save_figure("figures/maximum_polarisation")
+save_figure("figures/steady_state_polarisation")
 plt.show()

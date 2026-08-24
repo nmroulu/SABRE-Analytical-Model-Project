@@ -18,20 +18,20 @@ C_range = [i/100000 for i in range(1, 10001)]
 # Study the effect of dissociation rate
 T_b_dissociation_rate = []
 for k_d in k_d_range:
-    T_b = build_up_time(DEF_R_1C, DEF_R_1S, k_d, DEF_w_LAC, DEF_C, DEF_S)
+    T_b = build_up_time(DEF_R_C, DEF_R_S, k_d, DEF_w_LAC, DEF_C, DEF_S)
     T_b_dissociation_rate.append(T_b)
 
 # Study the effect of LAC frequency
 T_b_w_LAC = []
 for w_LAC in w_LAC_range:
-    T_b = build_up_time(DEF_R_1C, DEF_R_1S, DEF_k_d, w_LAC, DEF_C, DEF_S)
+    T_b = build_up_time(DEF_R_C, DEF_R_S, DEF_k_d, w_LAC, DEF_C, DEF_S)
     T_b_w_LAC.append(T_b)
 
 # Study the effect of [C]/[S]
 C_S_ratio = [C / DEF_S for C in C_range]
 T_b_C = []
 for C in C_range:
-    T_b = build_up_time(DEF_R_1C, DEF_R_1S, DEF_k_d, DEF_w_LAC, C, DEF_S)
+    T_b = build_up_time(DEF_R_C, DEF_R_S, DEF_k_d, DEF_w_LAC, C, DEF_S)
     T_b_C.append(T_b)
 
 # Make the plots
