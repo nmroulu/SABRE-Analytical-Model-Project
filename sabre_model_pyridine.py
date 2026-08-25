@@ -1,25 +1,25 @@
-from math import pi, sqrt, exp
+import math
 
 # Parameters for the example pyridine system
 PY_J_AB = 1.66
 PY_C = 0.003
 PY_S = 0.090
-PY_T_1C = 2.3
-PY_T_1S = 30
+PY_T_1_bS = 2.3
+PY_T_1_fS = 30
 PY_k_d_S = 8.9
 PY_k_d_H = 1.6
 
-PY_R_C = 1/PY_T_1C
-PY_R_S = 1/PY_T_1S
-PY_w_LAC = abs(sqrt(2)*pi*PY_J_AB)
+PY_R_bS = 1/PY_T_1_bS
+PY_R_fS = 1/PY_T_1_fS
+PY_w_LAC = abs(math.sqrt(2)*math.pi*PY_J_AB)
 
-def effective_relaxation_rate(R_C: float, k_d: float) -> float:
+def effective_relaxation_rate(R_ZQ: float, k_d: float) -> float:
     """
     Calculates the effective relaxation rate of the SABRE complex.
 
     Parameters
     ----------
-    R_C : float
+    R_ZQ : float
         Relaxation rate in the SABRE complex (in s^-1).
     k_d : float
         Complex dissociation rate (in s^-1).
@@ -29,10 +29,10 @@ def effective_relaxation_rate(R_C: float, k_d: float) -> float:
     float
         Effective relaxation rate of the SABRE complex (in s^-1).
     """
-    return R_C + k_d
+    return R_ZQ + k_d
 
 def build_up_time(
-    R_C: float,
+    R_ZQ: float,
     R_S: float,
     k_d: float,
     w_LAC: float,
@@ -44,7 +44,7 @@ def build_up_time(
 
     Parameters
     ----------
-    R_C : float
+    R_ZQ : float
         Relaxation rate in the SABRE complex (in s^-1).
     R_S : float
         Free-substrate relaxation rate (in s^-1).
@@ -63,11 +63,11 @@ def build_up_time(
         Build-up time constant in s.
     """
     # Calculate the effective complex relaxation rate
-    R_C_eff = effective_relaxation_rate(R_C, k_d)
+    R_ZQ_eff = effective_relaxation_rate(R_ZQ, k_d)
 
     # Calculate helper variables
-    num = k_d*(2*R_C_eff**2 + w_LAC**2)
-    denom = 2*R_C_eff*(R_C_eff**2 + w_LAC**2)
+    num = k_d*(2*R_ZQ_eff**2 + w_LAC**2)
+    denom = 2*R_ZQ_eff*(R_ZQ_eff**2 + w_LAC**2)
 
     # Calculate the build-up rate
     R_b = R_S + k_d*C/S*(1 - num/denom)
@@ -82,7 +82,7 @@ def steady_state_polarisation(
     w_LAC: float,
     C: float,
     S: float,
-    R_C: float,
+    R_ZQ: float,
     R_S: float,
 ) -> float:
     """
@@ -99,7 +99,7 @@ def steady_state_polarisation(
         Concentration of the substrate (in M).
     S : float
         Concentration of the spin system (in M).
-    R_C : float
+    R_ZQ : float
         Relaxation rate in the complex (in s^-1).
     R_S : float
         Free-substrate relaxation rate (in s^-1).
@@ -110,14 +110,14 @@ def steady_state_polarisation(
         Steady-state polarisation.
     """
     # Calculate effective relaxation rate for the complex
-    R_C_eff = effective_relaxation_rate(R_C, k_d)
+    R_ZQ_eff = effective_relaxation_rate(R_ZQ, k_d)
 
     # Calculate the build-up time
-    T_b = build_up_time(R_C, R_S, k_d, w_LAC, C, S)
+    T_b = build_up_time(R_ZQ, R_S, k_d, w_LAC, C, S)
     
     # Calculat helper variables
     num = k_d**2 * w_LAC**2
-    denom = 2*R_C_eff*(R_C_eff**2 + w_LAC**2)
+    denom = 2*R_ZQ_eff*(R_ZQ_eff**2 + w_LAC**2)
 
     return -T_b * C/S * num/denom
 
@@ -126,7 +126,7 @@ def sabre_polarisation(
     w_LAC: float,
     C: float,
     S: float,
-    R_C: float,
+    R_ZQ: float,
     R_S: float,
     t: float
 ) -> float:
@@ -143,14 +143,14 @@ def sabre_polarisation(
         Concentration of the substrate (in M).
     S : float
         Concentration of the spin system (in M).
-    R_C : float
+    R_ZQ : float
         Relaxation relaxation rate in the complex (in s^-1).
     R_S : float
         Free-substrate relaxation rate (in s^-1).
     t : float
         Time (in s).
     """
-    P_S_infty = steady_state_polarisation(k_d, w_LAC, C, S, R_C, R_S)
-    T_b = build_up_time(R_C, R_S, k_d, w_LAC, C, S)
+    P_fS_infty = steady_state_polarisation(k_d, w_LAC, C, S, R_ZQ, R_S)
+    T_b = build_up_time(R_ZQ, R_S, k_d, w_LAC, C, S)
 
-    return P_S_infty*(1 - exp(-t/T_b))
+    return P_fS_infty*(1 - math.exp(-t/T_b))
