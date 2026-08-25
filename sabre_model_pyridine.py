@@ -1,16 +1,17 @@
 from math import pi, sqrt, exp
 
-# Default values
-DEF_J_AB = 1.6
-DEF_C = 0.003
-DEF_S = 0.090
-DEF_T_1C = 2.3
-DEF_T_1S = 30
-DEF_k_d = 8.9
+# Parameters for the example pyridine system
+PY_J_AB = 1.66
+PY_C = 0.003
+PY_S = 0.090
+PY_T_1C = 2.3
+PY_T_1S = 30
+PY_k_d_S = 8.9
+PY_k_d_H = 1.6
 
-DEF_R_C = 1/DEF_T_1C
-DEF_R_S = 1/DEF_T_1S
-DEF_w_LAC = sqrt(2)*pi*DEF_J_AB
+PY_R_C = 1/PY_T_1C
+PY_R_S = 1/PY_T_1S
+PY_w_LAC = abs(sqrt(2)*pi*PY_J_AB)
 
 def effective_relaxation_rate(R_C: float, k_d: float) -> float:
     """
