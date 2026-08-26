@@ -13,6 +13,47 @@ PY_R_bS = 1/PY_T_1_bS
 PY_R_fS = 1/PY_T_1_fS
 PY_w_LAC = abs(math.sqrt(2)*math.pi*PY_J_AB)
 
+def optimum_substrate_dissociation_rate(
+    w_LAC: float,
+    k_d_H: float,
+    R_fS: float,
+    R_bS: float,
+    R_H: float,
+    R_ZQ: float,
+    C: float,
+    S: float
+) -> float:
+    """
+    Calculates the optimum substrate dissociation rate for a SABRE experiment.
+
+    Parameters
+    ----------
+    w_LAC : float
+        LAC frequency (in rad/s).
+    k_d_H : float
+        Hydride dissociation rate (in s^-1).
+    R_fS : float
+        Free-substrate relaxation rate (in s^-1).
+    R_bS : float
+        Bound-substrate relaxation rate (in s^-1).
+    R_H : float
+        Hydride relaxation rate (in s^-1).
+    R_ZQ : float
+        Zero-quantum coherence relaxation rate (in s^-1).
+    C : float
+        Concentration of the complex (in M).
+    S : float
+        Concentration of the substrate (in M).
+
+    Returns
+    -------
+    float
+        Optimum substrate dissociation rate (in s^-1).
+    """
+    a = 2*(R_H + k_d_H)*(1 + C/S * R_bS/R_fS)
+    c = 2*R_bS*R_ZQ*(R_H + k_d_H) + w_LAC**2*(R_H + R_bS + k_d_H)
+    return math.sqrt(c/a)
+
 def effective_relaxation_rate(R_ZQ: float, k_d: float) -> float:
     """
     Calculates the effective relaxation rate of the SABRE complex.
