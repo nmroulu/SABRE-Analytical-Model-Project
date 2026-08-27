@@ -11,7 +11,7 @@ PY_k_d_H = 1.6
 
 PY_R_bS = 1/PY_T_1_bS
 PY_R_fS = 1/PY_T_1_fS
-PY_w_LAC = abs(math.sqrt(2)*math.pi*PY_J_AB)
+PY_w_LAC = math.sqrt(2)*math.pi*PY_J_AB
 
 def optimum_substrate_dissociation_rate(
     w_LAC: float,
