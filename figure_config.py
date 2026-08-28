@@ -9,6 +9,13 @@ fontsize = 8
 legendfont = 8
 pad = 0.01
 
+# Colours
+PALETTE = [
+    "#234da0ff",
+    "#a50a8bff",
+    "#ff0000ff",
+]
+
 def figure_config(width: float, height: float) -> Figure:
     """
     Configures the matplotlib figure.
