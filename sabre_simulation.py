@@ -34,12 +34,90 @@ def custom_hamiltonian(ss: sg.SpinSystem, w_LAC: float) -> np.ndarray | csc_arra
         -np.sqrt(2) * w_LAC/2 * sg.superoperator(ss, "I(z, 0)*I(y, 1)*I(y, 2)"),
     ])
 
+def custom_relaxation(ss: sg.SpinSystem, R1: float) -> np.ndarray | csc_array:
+    """
+    Creates a custom relaxation superoperator that damps each product operator
+    term with a relaxation rate R1.
+
+    Parameters
+    ----------
+    ss : SpinSystem
+        Spin system object.
+    R1 : float
+        Relaxation rate (in s^-1).
+
+    Returns
+    -------
+    np.ndarray or csc_array
+        Relaxation superoperator.
+    """
+    R = sg.superoperator(ss, "E", "left") * R1
+    R[0, 0] = 0
+    return R
+
+def sabre_simulation_no_exchange(
+    w_LAC: float,
+    dt: float,
+    nsteps: int
+) -> np.ndarray:
+    """
+    Simulation of SABRE without chemical exchange using a custom Hamiltonian
+    that aligns with the analytical model.
+
+    Parameters
+    ----------
+    w_LAC : float
+        LAC frequency.
+    dt : float
+        Time step.
+    nsteps : int
+        Number of time steps.
+
+    Returns
+    -------
+    np.ndarray
+        Array containing the substrate polarisation at each time step.
+    """
+    # Build the spin system
+    ss_c = sg.SpinSystem(["1H", "1H", "1H"])
+
+    # Build the basis set
+    ss_c.basis.max_spin_order = 3
+    ss_c.basis.build()
+
+    # Calculate the Liouvillian
+    H_c = custom_hamiltonian(ss_c, w_LAC)
+    L_c = sg.liouvillian(H_c)
+
+    # Truncate the basis set to ZQ
+    L_c = ss_c.basis.truncate_by_coherence([0], L_c)
+
+    # Construct the time propagator
+    P_c = sg.propagator(L_c, dt)
+
+    # Construct the initial state
+    rho_c = sg.singlet_state(ss_c, 0, 1)
+
+    # Empty array for storing the substrate polarisation
+    pol_s = np.zeros(nsteps)
+
+    # Evolve the spin system for the number of steps
+    for step in range(nsteps):
+
+        # Calculate the substrate polarisation
+        pol_s[step] = sg.measure(ss_c, rho_c, "I(z, 2)").real / (1/2)
+
+        # Propagate the spin system
+        rho_c = P_c @ rho_c
+
+    return pol_s
+
 def sabre_simulation_model(
     w_LAC: float,
     kd_S: float,
     kd_H2: float,
-    R_S: list[float],
-    R_C: list[float],
+    R_fS: float,
+    R_bS: float,
     S: float,
     C: float,
     dt: float,
@@ -57,10 +135,10 @@ def sabre_simulation_model(
         Substrate dissociation rate.
     kd_H2 : float
         H2 dissociation rate.
-    R_S : list[float]
-        Relaxation rates for the substrate.
-    R_C : list[float]
-        Relaxation rates for the complex.
+    R_fS : float
+        Relaxation rate for the substrate.
+    R_bS : float
+        Relaxation rate for the complex.
     S : float
         Substrate concentration.
     C : float
@@ -94,23 +172,11 @@ def sabre_simulation_model(
     map_H2 = [0, 1]
     map_s = [2]
 
-    # Specify the relaxation theory
-    ss_c.relaxation.theory = "phenomenological"
-    ss_s.relaxation.theory = "phenomenological"
-
-    ss_c.relaxation.thermalization = False
-    ss_s.relaxation.thermalization = False
-
-    ss_c.relaxation.R1 = R_C
-    ss_c.relaxation.R2 = R_C
-    ss_s.relaxation.R1 = R_S
-    ss_s.relaxation.R2 = R_S
-
     # Calculate the Liouvillian
     H_c = custom_hamiltonian(ss_c, w_LAC)
 
-    R_c = sg.relaxation(ss_c)
-    R_s = sg.relaxation(ss_s)
+    R_c = custom_relaxation(ss_c, R_bS)
+    R_s = custom_relaxation(ss_s, R_fS)
 
     L_c = sg.liouvillian(H_c, R_c)
     L_s = sg.liouvillian(R=R_s)
