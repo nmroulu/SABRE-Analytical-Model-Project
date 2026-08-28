@@ -262,3 +262,36 @@ def sabre_polarisation(
     T_b = build_up_time(w_LAC, k_d_S, k_d_H, R_fS, R_bS, R_H, R_ZQ, C, S)
 
     return P_fS_infty*(1 - math.exp(-t/T_b))
+
+def build_up_time_k_d_S_min(
+    w_LAC: float,
+    k_d_H: float,
+    R_bS: float,
+    R_H: float,
+    R_ZQ: float,
+) -> float:
+    """
+    Calculates the substrate dissociation rate that minimises the build-up time
+    constant.
+
+    Parameters
+    ----------
+    w_LAC : float
+        LAC frequency (in s^-1).
+    k_d_H : float
+        Hydride dissociation rate (in s^-1).
+    R_bS : float
+        Bound-substrate relaxation rate (in s^-1).
+    R_H : float
+        Hydride relaxation rate (in s^-1).
+    R_ZQ : float
+        Zero-quantum coherence relaxation rate (in s^-1).
+
+    Returns
+    -------
+    float
+        Substrate dissociation rate that minimises the build-up time constant.
+    """
+    num = 2*R_bS*R_ZQ*(R_H + k_d_H) + w_LAC**2*(R_H + R_bS + k_d_H)
+    denom = math.sqrt(2)*(R_H + k_d_H)*(w_LAC - math.sqrt(2)*R_bS)
+    return num/denom
