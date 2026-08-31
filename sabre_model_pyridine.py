@@ -486,6 +486,10 @@ def sabre_simulation(
     P_c = sg.propagator(L_c, dt)
     P_s = sg.propagator(L_s, dt)
 
+    # Use the correction by Lindale et al.
+    k_d_S = np.exp(-dt*k_d_S/2) * k_d_S
+    k_d_H = np.exp(-dt*k_d_H/2) * k_d_H
+
     # Construct the initial state
     rho_c = sg.unit_state(ss_c)
     rho_s = sg.unit_state(ss_s)
