@@ -411,8 +411,8 @@ def sabre_simulation_no_exchange(
 
 def sabre_simulation(
     w_LAC: float,
-    kd_S: float,
-    kd_H2: float,
+    k_d_S: float,
+    k_d_H: float,
     R_fS: float,
     R_bS: float,
     S: float,
@@ -428,9 +428,9 @@ def sabre_simulation(
     ----------
     w_LAC : float
         LAC frequency.
-    kd_S : float
+    k_d_S : float
         Substrate dissociation rate.
-    kd_H2 : float
+    k_d_H : float
         H2 dissociation rate.
     R_fS : float
         Relaxation rate for the substrate.
@@ -508,12 +508,12 @@ def sabre_simulation(
         rho_c_newH2 = sg.associate(ss_H2, ss_s, ss_c, rho_H2, rho_s, map_H2, map_s)
 
         # Exchange process of free substrate
-        rho_s = rho_s + C/S * dt * kd_S * (rho_c_s - rho_s)
+        rho_s = rho_s + C/S * dt * k_d_S * (rho_c_s - rho_s)
 
         # Exchange process of complex
         rho_c = rho_c + dt * (
-            (kd_S - kd_H2) * (rho_c_oldH2 - rho_c) + \
-            kd_H2 * (rho_c_newH2 - rho_c)
+            (k_d_S - k_d_H) * (rho_c_oldH2 - rho_c) + \
+            k_d_H * (rho_c_newH2 - rho_c)
         )
 
         # Propagate the spin system
