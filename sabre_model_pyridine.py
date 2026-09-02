@@ -10,10 +10,10 @@ sg.parameters.verbose = False
 PY_J_AB = 1.66
 PY_C = 0.003
 PY_S = 0.090
-PY_T_1_bS = 2.3
+PY_T_1_bS = 2
 PY_T_1_fS = 30
-PY_k_d_S = 8.9
-PY_k_d_H = 1.6
+PY_k_d_S = 10
+PY_k_d_H = 1.5
 
 PY_R_bS = 1/PY_T_1_bS
 PY_R_fS = 1/PY_T_1_fS
