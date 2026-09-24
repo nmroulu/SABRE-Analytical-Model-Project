@@ -409,7 +409,7 @@ def sabre_simulation_no_exchange_custom_hamiltonian(
 
     return pol_s
 
-def sabre_simulation(
+def sabre_simulation_custom_hamiltonian(
     w_LAC: float,
     k_d_S: float,
     k_d_H: float,
