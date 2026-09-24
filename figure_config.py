@@ -12,7 +12,7 @@ pad = 0.01
 # Colours
 PALETTE = [
     "#234da0ff",
-    "#a50a8bff",
+    "#ec7d14ff",
     "#ff0000ff",
 ]
 
