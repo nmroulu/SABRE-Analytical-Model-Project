@@ -352,7 +352,7 @@ def custom_relaxation(ss: sg.SpinSystem, R1: float) -> np.ndarray | csc_array:
     R[0, 0] = 0
     return R
 
-def sabre_simulation_no_exchange(
+def sabre_simulation_no_exchange_custom_hamiltonian(
     w_LAC: float,
     dt: float,
     nsteps: int
