@@ -7,6 +7,9 @@ from scipy.sparse import csc_array
 sg.parameters.verbose = False
 
 # Parameters for the example pyridine system
+PY_DELTA_A = -22.8
+PY_DELTA_B = 8.34
+PY_J_AA = -6.53
 PY_J_AB = 1.66
 PY_C = 0.003
 PY_S = 0.090
@@ -18,6 +21,11 @@ PY_k_d_H = 1.5
 PY_R_bS = 1/PY_T_1_bS
 PY_R_fS = 1/PY_T_1_fS
 PY_w_LAC = math.sqrt(2)*math.pi*PY_J_AB
+
+PY_B_LAC = (
+    (-2*math.pi*PY_J_AA + math.pi/2*PY_J_AB) / 
+    (sg.gamma("1H", "rad/s")*(PY_DELTA_B - PY_DELTA_A)*1e-6)
+)
 
 def optimum_substrate_dissociation_rate(
     w_LAC: float,
@@ -525,3 +533,99 @@ def sabre_simulation_custom_hamiltonian(
         rho_s = P_s @ rho_s
 
     return pol_s
+
+def sabre_pyridine_threespin_no_exchange(
+    B: float,
+    dt: float,
+    nsteps: int
+) -> np.ndarray:
+    """
+    Simulation of a three-spin pyridine SABRE system without chemical exchange.
+
+    Parameters
+    ----------
+    B : float
+        Magnetic field in Tesla.
+    dt : float
+        Time step.
+    nsteps : int
+        Number of time steps.
+
+    Returns
+    -------
+    np.ndarray
+        Array containing the populations of each state at each time step.
+    """
+    # Set the magnetic field
+    sg.parameters.magnetic_field = B
+
+    # Build the spin systems
+    ss_c = sg.SpinSystem(["1H", "1H", "1H"])
+    ss_H2 = sg.SpinSystem(["1H", "1H"])
+    ss_s = sg.SpinSystem(["1H"])
+
+    # Build the basis sets
+    ss_c.basis.max_spin_order = 3
+    ss_H2.basis.max_spin_order = 2
+    ss_s.basis.max_spin_order = 1
+    ss_c.basis.build()
+    ss_H2.basis.build()
+    ss_s.basis.build()
+
+    # Truncate the basis sets to ZQ
+    ss_c.basis.truncate_by_coherence([0])
+    ss_H2.basis.truncate_by_coherence([0])
+    ss_s.basis.truncate_by_coherence([0])
+
+    # Specify the chemical shifts and the J-coupling
+    ss_c.chemical_shifts = [PY_DELTA_A, PY_DELTA_A, PY_DELTA_B]
+    ss_c.J_couplings = [
+        [0,       0,       0],
+        [PY_J_AA, 0,       0],
+        [0,       PY_J_AB, 0]
+    ]
+
+    spin_map_H2 = [0, 1]
+    spin_map_s = [2]
+
+    S = sg.singlet_state(ss_H2, 0, 1)
+    Tp = sg.triplet_plus_state(ss_H2, 0, 1)
+    T0 = sg.triplet_zero_state(ss_H2, 0, 1)
+    Tm = sg.triplet_minus_state(ss_H2, 0, 1)
+
+    a = sg.alpha_state(ss_s, 0)
+    b = sg.beta_state(ss_s, 0)
+
+    Sa = sg.associate(ss_H2, ss_s, ss_c, S, a, spin_map_H2, spin_map_s)
+    Tpb = sg.associate(ss_H2, ss_s, ss_c, Tp, b, spin_map_H2, spin_map_s)
+    T0a = sg.associate(ss_H2, ss_s, ss_c, T0, a, spin_map_H2, spin_map_s)
+
+    Sb = sg.associate(ss_H2, ss_s, ss_c, S, b, spin_map_H2, spin_map_s)
+    Tma = sg.associate(ss_H2, ss_s, ss_c, Tm, a, spin_map_H2, spin_map_s)
+    T0b = sg.associate(ss_H2, ss_s, ss_c, T0, b, spin_map_H2, spin_map_s)
+
+    Tpa = sg.associate(ss_H2, ss_s, ss_c, Tp, a, spin_map_H2, spin_map_s)
+    Tmb = sg.associate(ss_H2, ss_s, ss_c, Tm, b, spin_map_H2, spin_map_s)
+
+    detection = [Sa, Tpb, T0a, Sb, Tma, T0b, Tpa, Tmb]
+    detection_str = [r"$S\alpha$", r"$T_+\beta$", r"$T_0\alpha$",
+                    r"$S\beta$", r"$T_-\alpha$", r"$T_0\beta$",
+                    r"$T_+\alpha$", r"$T_-\beta$"]
+
+    # Construct the time propagator
+    H = sg.hamiltonian(ss_c)
+    L = sg.liouvillian(H)
+    P = sg.propagator(L, dt)
+
+    rho_c = sg.singlet_state(ss_c, 0, 1)
+    populations = {det_str: [] for det_str in detection_str}
+
+    for _ in range(nsteps):
+
+        for j in range(len(detection)):
+            pop = (detection[j].conj().T @ rho_c).trace().real * 100
+            populations[detection_str[j]].append(pop)
+
+        rho_c = P @ rho_c
+
+    return populations
