@@ -6,11 +6,44 @@ from scipy.sparse import csc_array
 # Turn printing off
 sg.parameters.verbose = False
 
-# Parameters for the example pyridine system
-PY_DELTA_A = -22.8
-PY_DELTA_B = 8.34
-PY_J_AA = -6.53
-PY_J_AB = 1.66
+# Chemical shifts and J-couplings for pyridine SABRE complex
+# 7 spins: Hydrides (1, 2), ortho-1H (3, 4), meta-1H (5, 6), Para-1H (7)
+PY_C_DELTA_7 = [-22.8, -22.8, 8.34, 8.34, 7.11, 7.11, 7.77]
+PY_C_J_7 = [
+    [ 0,    0,    0,    0,    0,    0,    0],
+    [-6.53, 0,    0,    0,    0,    0,    0],
+    [ 0,    1.66, 0,    0,    0,    0,    0],
+    [-0.06, 1.59,-0.12, 0,    0,    0,    0],
+    [-0.09, 0.35, 6.03, 0.94, 0,    0,    0],
+    [-0.03, 0.35, 0.93, 6,    1.08, 0,    0],
+    [ 0.01, 0.03, 1.12, 1.11, 7.75, 7.77, 0]
+]
+
+# Chemical shifts and J-couplings for free pyridine
+# 5 spins: Ortho-1H (1, 2), meta-1H (3, 4), para-1H (5)
+PY_S_DELTA_5 = [8.55, 8.55, 7.45, 7.45, 7.87]
+PY_S_J_5 = [
+    [ 0,    0,    0,    0,    0],
+    [-1.03, 0,    0,    0,    0],
+    [ 4.85, 1.05, 0,    0,    0],
+    [ 1.05, 4.85, 0.71, 0,    0],
+    [ 1.24, 1.24, 7.56, 7.56, 0]
+]
+
+# Chemical shifts and J-couplings for 3-spin system of the SABRE complex
+PY_DELTA_A = PY_C_DELTA_7[0]
+PY_DELTA_B = PY_C_DELTA_7[2]
+PY_J_AA = PY_C_J_7[1][0]
+PY_J_AB = PY_C_J_7[2][1]
+
+PY_C_DELTA_3 = [PY_DELTA_A, PY_DELTA_A, PY_DELTA_B]
+PY_C_J_3 = [
+    [0,       0,       0],
+    [PY_J_AA, 0,       0],
+    [0,       PY_J_AB, 0]
+]
+
+# Concentrations, relaxation times, and dissociation rates
 PY_C = 0.003
 PY_S = 0.090
 PY_T_1_bS = 2
@@ -18,10 +51,14 @@ PY_T_1_fS = 30
 PY_k_d_S = 10
 PY_k_d_H = 1.5
 
+# Relaxation rates
 PY_R_bS = 1/PY_T_1_bS
 PY_R_fS = 1/PY_T_1_fS
+
+# LAC frequency
 PY_w_LAC = math.sqrt(2)*math.pi*PY_J_AB
 
+# LAC magnetic field
 PY_B_LAC = (
     (-2*math.pi*PY_J_AA + math.pi/2*PY_J_AB) / 
     (sg.gamma("1H", "rad/s")*(PY_DELTA_B - PY_DELTA_A)*1e-6)
@@ -494,10 +531,6 @@ def sabre_simulation_custom_hamiltonian(
     P_c = sg.propagator(L_c, dt)
     P_s = sg.propagator(L_s, dt)
 
-    # Use the correction by Lindale et al.
-    k_d_S = np.exp(-dt*k_d_S/2) * k_d_S
-    k_d_H = np.exp(-dt*k_d_H/2) * k_d_H
-
     # Construct the initial state
     rho_c = sg.unit_state(ss_c)
     rho_s = sg.unit_state(ss_s)
@@ -578,12 +611,8 @@ def sabre_pyridine_threespin_no_exchange(
     ss_s.basis.truncate_by_coherence([0])
 
     # Specify the chemical shifts and the J-coupling
-    ss_c.chemical_shifts = [PY_DELTA_A, PY_DELTA_A, PY_DELTA_B]
-    ss_c.J_couplings = [
-        [0,       0,       0],
-        [PY_J_AA, 0,       0],
-        [0,       PY_J_AB, 0]
-    ]
+    ss_c.chemical_shifts = PY_C_DELTA_3
+    ss_c.J_couplings = PY_C_J_3
 
     spin_map_H2 = [0, 1]
     spin_map_s = [2]
@@ -629,3 +658,297 @@ def sabre_pyridine_threespin_no_exchange(
         rho_c = P @ rho_c
 
     return populations
+
+def sabre_pyridine_sevenspin_no_exchange(
+    B: float,
+    dt: float,
+    nsteps: int
+) -> np.ndarray:
+    """
+    Simulation of a seven-spin pyridine SABRE system without chemical exchange.
+
+    Parameters
+    ----------
+    B : float
+        Magnetic field in Tesla.
+    dt : float
+        Time step.
+    nsteps : int
+        Number of time steps.
+
+    Returns
+    -------
+    np.ndarray
+        Array containing the populations of each state at each time step.
+    """
+    # Set the magnetic field
+    sg.parameters.magnetic_field = B
+
+    # Build the spin systems
+    ss_c = sg.SpinSystem(["1H", "1H", "1H", "1H", "1H", "1H", "1H"])
+    ss_H2 = sg.SpinSystem(["1H", "1H"])
+    ss_s = sg.SpinSystem(["1H", "1H", "1H", "1H", "1H"])
+
+    # Build the basis sets
+    ss_c.basis.max_spin_order = 7
+    ss_H2.basis.max_spin_order = 2
+    ss_s.basis.max_spin_order = 5
+    ss_c.basis.build()
+    ss_H2.basis.build()
+    ss_s.basis.build()
+
+    # Truncate the basis sets to ZQ
+    ss_c.basis.truncate_by_coherence([0])
+    ss_H2.basis.truncate_by_coherence([0])
+    ss_s.basis.truncate_by_coherence([0])
+
+    # Specify the chemical shifts and the J-coupling
+    ss_c.chemical_shifts = PY_C_DELTA_7
+    ss_c.J_couplings = PY_C_J_7
+
+    spin_map_H2 = [0, 1]
+    spin_map_s = [2, 3, 4, 5, 6]
+
+    S = sg.singlet_state(ss_H2, 0, 1)
+    Tp = sg.triplet_plus_state(ss_H2, 0, 1)
+    T0 = sg.triplet_zero_state(ss_H2, 0, 1)
+    Tm = sg.triplet_minus_state(ss_H2, 0, 1)
+
+    a = sg.alpha_state(ss_s, 0)
+    b = sg.beta_state(ss_s, 0)
+
+    Sa = sg.associate(ss_H2, ss_s, ss_c, S, a, spin_map_H2, spin_map_s)
+    Tpb = sg.associate(ss_H2, ss_s, ss_c, Tp, b, spin_map_H2, spin_map_s)
+    T0a = sg.associate(ss_H2, ss_s, ss_c, T0, a, spin_map_H2, spin_map_s)
+
+    Sb = sg.associate(ss_H2, ss_s, ss_c, S, b, spin_map_H2, spin_map_s)
+    Tma = sg.associate(ss_H2, ss_s, ss_c, Tm, a, spin_map_H2, spin_map_s)
+    T0b = sg.associate(ss_H2, ss_s, ss_c, T0, b, spin_map_H2, spin_map_s)
+
+    Tpa = sg.associate(ss_H2, ss_s, ss_c, Tp, a, spin_map_H2, spin_map_s)
+    Tmb = sg.associate(ss_H2, ss_s, ss_c, Tm, b, spin_map_H2, spin_map_s)
+
+    detection = [Sa, Tpb, T0a, Sb, Tma, T0b, Tpa, Tmb]
+    detection_str = [r"$S\alpha$", r"$T_+\beta$", r"$T_0\alpha$",
+                    r"$S\beta$", r"$T_-\alpha$", r"$T_0\beta$",
+                    r"$T_+\alpha$", r"$T_-\beta$"]
+
+    # Construct the time propagator
+    H = sg.hamiltonian(ss_c)
+    L = sg.liouvillian(H)
+    P = sg.propagator(L, dt)
+
+    rho_c = sg.singlet_state(ss_c, 0, 1)
+    populations = {det_str: [] for det_str in detection_str}
+
+    for _ in range(nsteps):
+
+        for j in range(len(detection)):
+            pop = (detection[j].conj().T @ rho_c).trace().real * 100
+            pop = 2**4 * pop # Take into account the other four protons
+            populations[detection_str[j]].append(pop)
+
+        rho_c = P @ rho_c
+
+    return populations
+
+def sabre_pyridine_threespin_no_relaxation(
+    B: float,
+    dt: float,
+    nsteps: int,
+) -> np.ndarray:
+    """
+    Simulates the build-up of substrate polarisation in SABRE for the pyridine
+    substrate using a three-spin system. Relaxation is excluded.
+
+    Parameters
+    ----------
+    B : float
+        Magnetic field in T.
+    dt : float
+        Time step.
+    nsteps : int
+        Number of time steps.
+
+    Returns
+    -------
+    np.ndarray
+        Array containing the substrate polarisation at each time step.
+    """
+    # Set the magnetic field
+    sg.parameters.magnetic_field = B
+
+    # Build the spin system objects
+    ss_c = sg.SpinSystem(["1H", "1H", "1H"])
+    ss_s = sg.SpinSystem(["1H"])
+    ss_H2 = sg.SpinSystem(["1H", "1H"])
+
+    # Build the basis sets
+    ss_c.basis.max_spin_order = 3
+    ss_s.basis.max_spin_order = 1
+    ss_H2.basis.max_spin_order = 2
+
+    ss_c.basis.build()
+    ss_s.basis.build()
+    ss_H2.basis.build()
+
+    # Truncate the basis sets to ZQ
+    ss_c.basis.truncate_by_coherence([0])
+    ss_H2.basis.truncate_by_coherence([0])
+    ss_s.basis.truncate_by_coherence([0])
+
+    # Assign chemical shifts and couplings
+    ss_c.chemical_shifts = PY_C_DELTA_3
+    ss_c.J_couplings = PY_C_J_3
+
+    # Build the spin maps
+    map_H2 = [0, 1]
+    map_s = [2]
+
+    # Calculate the time propagator
+    H_c = sg.hamiltonian(ss_c)
+    H_s = sg.hamiltonian(ss_s)
+
+    L_c = sg.liouvillian(H_c)
+    L_s = sg.liouvillian(H_s)
+
+    P_c = sg.propagator(L_c, dt)
+    P_s = sg.propagator(L_s, dt)
+
+    # Construct the initial states
+    rho_c = sg.unit_state(ss_c)
+    rho_s = sg.unit_state(ss_s)
+    rho_H2 = sg.singlet_state(ss_H2, 0, 1)
+
+    # Empty array for storing the substrate polarisation
+    pol_s = np.zeros(nsteps)
+
+    # Evolve the spin system for the number of steps
+    for step in range(nsteps):
+
+        # Calculate the substrate polarisation
+        pol_s[step] = sg.measure(ss_s, rho_s, "I(z, 0)").real / (1/2)
+
+        # Split the complex to substrate and H2
+        rho_c_H2, rho_c_s = sg.dissociate(ss_H2, ss_s, ss_c, rho_c, map_H2, map_s)
+
+        # Calculate complexes with new substrate (and old/new pH2) 
+        rho_c_oldH2 = sg.associate(ss_H2, ss_s, ss_c, rho_c_H2, rho_s, map_H2, map_s)
+        rho_c_newH2 = sg.associate(ss_H2, ss_s, ss_c, rho_H2, rho_s, map_H2, map_s)
+
+        # Exchange process of free substrate
+        rho_s = rho_s + PY_C/PY_S * dt * PY_k_d_S * (rho_c_s - rho_s)
+
+        # Exchange process of complex
+        rho_c = rho_c + dt * (
+            (PY_k_d_S - PY_k_d_H) * (rho_c_oldH2 - rho_c) + \
+            PY_k_d_H * (rho_c_newH2 - rho_c)
+        )
+
+        # Propagate the spin system
+        rho_c = P_c @ rho_c
+        rho_s = P_s @ rho_s
+
+    return pol_s
+
+def sabre_pyridine_sevenspin_no_relaxation(
+    B: float,
+    dt: float,
+    nsteps: int,
+) -> np.ndarray:
+    """
+    Simulates the build-up of substrate polarisation in SABRE for the pyridine
+    substrate using a seven-spin system. Relaxation is excluded.
+
+    Parameters
+    ----------
+    B : float
+        Magnetic field in T.
+    dt : float
+        Time step.
+    nsteps : int
+        Number of time steps.
+
+    Returns
+    -------
+    np.ndarray
+        Array containing the substrate polarisation at each time step.
+    """
+    # Set the magnetic field
+    sg.parameters.magnetic_field = B
+
+    # Build the spin system objects
+    ss_c = sg.SpinSystem(["1H", "1H", "1H", "1H", "1H", "1H", "1H"])
+    ss_s = sg.SpinSystem(["1H", "1H", "1H", "1H", "1H"])
+    ss_H2 = sg.SpinSystem(["1H", "1H"])
+
+    # Build the basis sets
+    ss_c.basis.max_spin_order = 7
+    ss_s.basis.max_spin_order = 5
+    ss_H2.basis.max_spin_order = 2
+
+    ss_c.basis.build()
+    ss_s.basis.build()
+    ss_H2.basis.build()
+
+    # Truncate the basis sets to ZQ
+    ss_c.basis.truncate_by_coherence([0])
+    ss_H2.basis.truncate_by_coherence([0])
+    ss_s.basis.truncate_by_coherence([0])
+
+    # Assign chemical shifts and couplings
+    ss_c.chemical_shifts = PY_C_DELTA_7
+    ss_c.J_couplings = PY_C_J_7
+    ss_s.chemical_shifts = PY_S_DELTA_5
+    ss_s.J_couplings = PY_S_J_5
+
+    # Build the spin maps
+    map_H2 = [0, 1]
+    map_s = [2, 3, 4, 5, 6]
+
+    # Calculate the time propagators
+    H_c = sg.hamiltonian(ss_c)
+    H_s = sg.hamiltonian(ss_s)
+
+    L_c = sg.liouvillian(H_c)
+    L_s = sg.liouvillian(H_s)
+
+    P_c = sg.propagator(L_c, dt)
+    P_s = sg.propagator(L_s, dt)
+
+    # Construct the initial states
+    rho_c = sg.unit_state(ss_c)
+    rho_s = sg.unit_state(ss_s)
+    rho_H2 = sg.singlet_state(ss_H2, 0, 1)
+
+    # Empty array for storing the substrate polarisation
+    pol_s = np.zeros((ss_s.nspins, nsteps))
+
+    # Evolve the spin system for the number of steps
+    for step in range(nsteps):
+
+        # Calculate the substrate polarisation
+        for i in range(ss_s.nspins):
+            pol_s[i, step] = sg.measure(ss_s, rho_s, f"I(z, {i})").real / (1/2)
+
+        # Split the complex to substrate and H2
+        rho_c_H2, rho_c_s = sg.dissociate(ss_H2, ss_s, ss_c, rho_c, map_H2, map_s)
+
+        # Calculate complexes with new substrate (and old/new pH2) 
+        rho_c_oldH2 = sg.associate(ss_H2, ss_s, ss_c, rho_c_H2, rho_s, map_H2, map_s)
+        rho_c_newH2 = sg.associate(ss_H2, ss_s, ss_c, rho_H2, rho_s, map_H2, map_s)
+
+        # Exchange process of free substrate
+        rho_s = rho_s + PY_C/PY_S * dt * PY_k_d_S * (rho_c_s - rho_s)
+
+        # Exchange process of complex
+        rho_c = rho_c + dt * (
+            (PY_k_d_S - PY_k_d_H) * (rho_c_oldH2 - rho_c) + \
+            PY_k_d_H * (rho_c_newH2 - rho_c)
+        )
+
+        # Propagate the spin system
+        rho_c = P_c @ rho_c
+        rho_s = P_s @ rho_s
+
+    return pol_s
