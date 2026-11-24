@@ -952,3 +952,84 @@ def sabre_pyridine_sevenspin_no_relaxation(
         rho_s = P_s @ rho_s
 
     return pol_s
+
+def barskiy_model_lambda(w_LAC: float, k_d_S: float) -> float:
+    """
+    Coherent polarisation transfer efficiency factor.
+
+    Equation (3) from the following paper:
+
+    Barskiy et al., Phys. Chem. Chem. Phys., 2016, 18, 89
+    https://doi.org/10.1039/c5cp05134g
+
+    Notice that it is assumed that the magnetic field is set to the LAC.
+    Therefore, sin(2*theta) = 1 and w = w_LAC.
+
+    Parameters
+    ----------
+    w_LAC : float
+        LAC frequency (in rad/s).
+    k_d_S : float
+        Substrate dissociation rate (in s^-1).
+
+    Returns
+    -------
+    float
+        Coherent polarisation transfer efficiency factor.
+    """
+    return 1 / ((k_d_S/w_LAC)**2 + 1)
+
+def barskiy_model_polarisation(
+    w_LAC: float,
+    k_d_S: float,
+    k_d_H: float,
+    R_fS: float,
+    R_H: float,
+    C: float,
+    S: float,
+) -> float:
+    """
+    Steady-state polarisation.
+     
+    Equation (2) from the following paper:
+
+    Barskiy et al., Phys. Chem. Chem. Phys., 2016, 18, 89
+    https://doi.org/10.1039/c5cp05134g
+
+    Notice that the following modifications to Eq. (2) have been made here:
+    - Multiply both sides with thermal polarisation P_th to go from enhancement
+    factor to polarisation
+    - Substitute k_H2 * [H_2] = k_d^H * [S] (here k_d^H is the effective H_2
+    dissociation rate, which the cited paper notes with k_H2^eff)
+    - The magnetic field is set to the LAC: sin(2*theta) = 1 and w = w_LAC.
+    - The LAC is assumed between Sa and T+b (hence, the result is negative).
+    - 100% parahydrogen purity is assumed: x_p = 1
+
+    Parameters
+    ----------
+    w_LAC : float
+        LAC frequency (in rad/s).
+    k_d_S : float
+        Substrate dissociation rate (in s^-1).
+    k_d_H : float
+        Hydride dissociation rate (in s^-1).
+    R_fS : float
+        Free-substrate relaxation rate (in s^-1).
+    R_H : float
+        Hydride relaxation rate (in s^-1).
+    C : float
+        Concentration of the complex (in M).
+    S : float
+        Concentration of the substrate (in M).
+
+    Returns
+    -------
+    float
+        Steady-state polarisation.
+    """
+    # Obtain the coherent polarisation transfer efficiency factor
+    y = barskiy_model_lambda(w_LAC, k_d_S)
+
+    num = y*k_d_S*k_d_H
+    denom = R_fS*(R_H + y*k_d_S) + R_H*y*k_d_S*C/S
+    return -1/2 * C/S * num/denom
